@@ -18,6 +18,7 @@ type Ledger struct {
 type Lease struct {
 	ledger *Ledger
 	id     string
+	ticket *cleanup.Ticket
 	once   sync.Once
 }
 
@@ -29,32 +30,34 @@ func NewLedger() *Ledger {
 }
 
 func (l *Ledger) Begin(ctx context.Context, id string, tracker *cleanup.Tracker) (*Lease, error) {
-	cleanup.Acquire(tracker, "audit.begin")
+	ticket := cleanup.Acquire(tracker, "audit.begin")
 
 	if err := ctx.Err(); err != nil {
+		ticket.Release()
 		return nil, err
 	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	if _, ok := l.active[id]; ok {
+		ticket.Release()
 		return nil, fmt.Errorf("begin evaluation %q: %w", id, domain.ErrLeaseActive)
 	}
 	l.active[id] = struct{}{}
-	return &Lease{ledger: l, id: id}, nil
+	return &Lease{ledger: l, id: id, ticket: ticket}, nil
 }
 
 func (l *Lease) Finish(result domain.Result) error {
 	if l == nil || l.ledger == nil {
 		return fmt.Errorf("finish evaluation: %w", domain.ErrLeaseActive)
 	}
-	var finishErr error
 	l.once.Do(func() {
 		l.ledger.mu.Lock()
-		defer l.ledger.mu.Unlock()
 		delete(l.ledger.active, l.id)
 		l.ledger.completed[l.id] = result.Clone()
+		l.ledger.mu.Unlock()
+		l.ticket.Release()
 	})
-	return finishErr
+	return nil
 }
 
 func (l *Lease) Abort() {
@@ -65,6 +68,7 @@ func (l *Lease) Abort() {
 		l.ledger.mu.Lock()
 		delete(l.ledger.active, l.id)
 		l.ledger.mu.Unlock()
+		l.ticket.Release()
 	})
 }
 
