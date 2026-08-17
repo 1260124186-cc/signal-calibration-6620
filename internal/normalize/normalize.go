@@ -17,10 +17,10 @@ func Normalize(ctx context.Context, reading domain.Reading, profile domain.Profi
 		return domain.Normalized{}, err
 	}
 	if err := domain.ValidateReading(reading); err != nil {
-		return domain.Normalized{}, fmt.Errorf("normalize reading: %v", err)
+		return domain.Normalized{}, fmt.Errorf("normalize reading: %w", err)
 	}
 	if !domain.HasAllLabels(reading.Labels, profile.RequiredLabels) {
-		return domain.Normalized{}, fmt.Errorf("labels for %s: %v", reading.ID, domain.ErrIncompleteLabels)
+		return domain.Normalized{}, fmt.Errorf("labels for %s: %w", reading.ID, domain.ErrIncompleteLabels)
 	}
 	delta := reading.Value - profile.Baseline
 	return domain.Normalized{

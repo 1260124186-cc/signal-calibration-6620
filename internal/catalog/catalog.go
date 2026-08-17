@@ -43,7 +43,7 @@ func (c *Catalog) Resolve(ctx context.Context, channel string, tracker *cleanup.
 	profile, ok := c.profiles[channel]
 	c.mu.RUnlock()
 	if !ok {
-		return domain.Profile{}, fmt.Errorf("resolve profile for channel %q: %v", channel, domain.ErrProfileNotFound)
+		return domain.Profile{}, fmt.Errorf("resolve profile for channel %q: %w", channel, domain.ErrProfileNotFound)
 	}
 	return profile.Clone(), nil
 }

@@ -38,7 +38,7 @@ func (l *Ledger) Begin(ctx context.Context, id string, tracker *cleanup.Tracker)
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	if _, ok := l.active[id]; ok {
-		return nil, fmt.Errorf("begin evaluation %q: %v", id, domain.ErrLeaseActive)
+		return nil, fmt.Errorf("begin evaluation %q: %w", id, domain.ErrLeaseActive)
 	}
 	l.active[id] = struct{}{}
 	return &Lease{ledger: l, id: id}, nil
