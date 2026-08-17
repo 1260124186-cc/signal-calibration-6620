@@ -11,6 +11,11 @@ func Decide(ctx context.Context, profile domain.Profile, normalized domain.Norma
 	ticket := cleanup.Acquire(tracker, "policy.decide")
 	defer ticket.Release()
 
+	// 请求已取消则提前返回，不再产出标定结论
+	if err := ctx.Err(); err != nil {
+		return domain.Result{}, err
+	}
+
 	verdict := domain.VerdictAccepted
 	if normalized.Ratio > 1 {
 		verdict = domain.VerdictDrift

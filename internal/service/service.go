@@ -46,6 +46,11 @@ func NewDemoService() *Service {
 }
 
 func (s *Service) Evaluate(ctx context.Context, reading domain.Reading) (result domain.Result, err error) {
+	// 请求已取消则立即停止，不占用 lease、不写 ledger、不记 telemetry
+	if err := ctx.Err(); err != nil {
+		return domain.Result{}, err
+	}
+
 	lease, err := s.ledger.Begin(ctx, reading.ID, s.cleanup)
 	if err != nil {
 		return domain.Result{}, fmt.Errorf("begin evaluation: %w", err)
@@ -63,6 +68,10 @@ func (s *Service) Evaluate(ctx context.Context, reading domain.Reading) (result 
 	result, err = policy.Decide(ctx, profile, normalized, s.cleanup)
 	if err != nil {
 		return domain.Result{}, fmt.Errorf("decide calibration verdict: %w", err)
+	}
+	// 每个阶段结束后再确认一次取消信号，避免半途取消仍写入结果
+	if err := ctx.Err(); err != nil {
+		return domain.Result{}, err
 	}
 	if err := lease.Finish(result); err != nil {
 		return domain.Result{}, fmt.Errorf("finish evaluation: %w", err)

@@ -36,6 +36,11 @@ func (c *Catalog) Resolve(ctx context.Context, channel string, tracker *cleanup.
 	ticket := cleanup.Acquire(tracker, "catalog.resolve")
 	defer ticket.Release()
 
+	// 请求已取消则提前返回，不再读取 profile
+	if err := ctx.Err(); err != nil {
+		return domain.Profile{}, err
+	}
+
 	c.mu.RLock()
 	profile, ok := c.profiles[channel]
 	c.mu.RUnlock()

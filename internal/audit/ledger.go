@@ -32,6 +32,11 @@ func (l *Ledger) Begin(ctx context.Context, id string, tracker *cleanup.Tracker)
 	ticket := cleanup.Acquire(tracker, "audit.begin")
 	defer ticket.Release()
 
+	// 请求已取消则提前返回，避免取消后仍占用 lease 并继续后续计算
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	if _, ok := l.active[id]; ok {
