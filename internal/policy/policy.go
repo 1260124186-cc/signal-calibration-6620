@@ -18,6 +18,7 @@ func Decide(ctx context.Context, profile domain.Profile, normalized domain.Norma
 	if normalized.Ratio > 1 {
 		verdict = domain.VerdictDrift
 	}
+	normalized = normalized.Clone()
 	return domain.Result{
 		ReadingID:       normalized.ReadingID,
 		ProfileID:       profile.ID,

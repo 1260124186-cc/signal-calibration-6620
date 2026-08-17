@@ -76,8 +76,14 @@ func (r Result) Clone() Result {
 	return r
 }
 
+// CloneStrings 返回一份独立的字符串切片副本，避免调用方复用底层数组时污染历史数据
 func CloneStrings(values []string) []string {
-	return values
+	if values == nil {
+		return nil
+	}
+	clone := make([]string, len(values))
+	copy(clone, values)
+	return clone
 }
 
 func HasAllLabels(actual, required []string) bool {

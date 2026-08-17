@@ -49,6 +49,8 @@ func (s *Service) Evaluate(ctx context.Context, reading domain.Reading) (result 
 	if err := ctx.Err(); err != nil {
 		return domain.Result{}, err
 	}
+	// 入口即克隆，避免调用方复用同一读数切片时污染内部标定结果与历史记录
+	reading = reading.Clone()
 	lease, err := s.ledger.Begin(ctx, reading.ID, s.cleanup)
 	if err != nil {
 		return domain.Result{}, fmt.Errorf("begin evaluation: %w", err)
