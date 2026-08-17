@@ -71,11 +71,15 @@ func (s *Service) Evaluate(ctx context.Context, reading domain.Reading) (result 
 		return domain.Result{}, fmt.Errorf("finish evaluation: %w", err)
 	}
 	s.telemetry.Record(result.Verdict == domain.VerdictAccepted)
+	s.lastMu.Lock()
 	s.last = result.Clone()
+	s.lastMu.Unlock()
 	return result.Clone(), nil
 }
 
 func (s *Service) Last() domain.Result {
+	s.lastMu.RLock()
+	defer s.lastMu.RUnlock()
 	return s.last.Clone()
 }
 
