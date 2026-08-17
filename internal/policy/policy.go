@@ -11,6 +11,9 @@ func Decide(ctx context.Context, profile domain.Profile, normalized domain.Norma
 	ticket := cleanup.Acquire(tracker, "policy.decide")
 	defer ticket.Release()
 
+	if err := ctx.Err(); err != nil {
+		return domain.Result{}, err
+	}
 	verdict := domain.VerdictAccepted
 	if normalized.Ratio > 1 {
 		verdict = domain.VerdictDrift

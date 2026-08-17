@@ -13,6 +13,9 @@ func Normalize(ctx context.Context, reading domain.Reading, profile domain.Profi
 	ticket := cleanup.Acquire(tracker, "normalize.reading")
 	defer ticket.Release()
 
+	if err := ctx.Err(); err != nil {
+		return domain.Normalized{}, err
+	}
 	if err := domain.ValidateReading(reading); err != nil {
 		return domain.Normalized{}, fmt.Errorf("normalize reading: %w", err)
 	}
