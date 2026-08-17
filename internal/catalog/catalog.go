@@ -36,9 +36,6 @@ func (c *Catalog) Resolve(ctx context.Context, channel string, tracker *cleanup.
 	ticket := cleanup.Acquire(tracker, "catalog.resolve")
 	defer ticket.Release()
 
-	if err := ctx.Err(); err != nil {
-		return domain.Profile{}, err
-	}
 	c.mu.RLock()
 	profile, ok := c.profiles[channel]
 	c.mu.RUnlock()

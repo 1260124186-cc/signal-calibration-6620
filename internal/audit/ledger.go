@@ -32,9 +32,6 @@ func (l *Ledger) Begin(ctx context.Context, id string, tracker *cleanup.Tracker)
 	ticket := cleanup.Acquire(tracker, "audit.begin")
 	defer ticket.Release()
 
-	if err := ctx.Err(); err != nil {
-		return nil, err
-	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	if _, ok := l.active[id]; ok {
