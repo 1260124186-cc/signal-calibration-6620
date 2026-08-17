@@ -8,7 +8,8 @@ import (
 )
 
 func Decide(ctx context.Context, profile domain.Profile, normalized domain.Normalized, tracker *cleanup.Tracker) (domain.Result, error) {
-	cleanup.Acquire(tracker, "policy.decide")
+	ticket := cleanup.Acquire(tracker, "policy.decide")
+	defer ticket.Release()
 
 	if err := ctx.Err(); err != nil {
 		return domain.Result{}, err

@@ -29,7 +29,8 @@ func NewLedger() *Ledger {
 }
 
 func (l *Ledger) Begin(ctx context.Context, id string, tracker *cleanup.Tracker) (*Lease, error) {
-	cleanup.Acquire(tracker, "audit.begin")
+	ticket := cleanup.Acquire(tracker, "audit.begin")
+	defer ticket.Release()
 
 	if err := ctx.Err(); err != nil {
 		return nil, err
