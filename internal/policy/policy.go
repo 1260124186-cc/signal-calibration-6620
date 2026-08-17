@@ -25,6 +25,6 @@ func Decide(ctx context.Context, profile domain.Profile, normalized domain.Norma
 		Verdict:         verdict,
 		Delta:           normalized.Delta,
 		Ratio:           normalized.Ratio,
-		Labels:          normalized.Labels,
+		Labels:          domain.CloneStrings(normalized.Labels),
 	}, nil
 }

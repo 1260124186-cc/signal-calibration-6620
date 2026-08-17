@@ -28,6 +28,6 @@ func Normalize(ctx context.Context, reading domain.Reading, profile domain.Profi
 		Channel:   reading.Channel,
 		Delta:     delta,
 		Ratio:     math.Abs(delta) / profile.Tolerance,
-		Labels:    reading.Labels,
+		Labels:    domain.SortedLabels(reading.Labels),
 	}, nil
 }

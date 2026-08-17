@@ -77,7 +77,10 @@ func (r Result) Clone() Result {
 }
 
 func CloneStrings(values []string) []string {
-	return values
+	if len(values) == 0 {
+		return nil
+	}
+	return append([]string(nil), values...)
 }
 
 func HasAllLabels(actual, required []string) bool {
