@@ -1,4 +1,4 @@
-# signal-calibration-6620 Docker 交付说明
+# signal-calibration__002 Docker 交付说明
 
 ## 项目概览
 - Signal Calibration Service is a small Go HTTP service used by laboratory
@@ -20,8 +20,8 @@ go run ./cmd/calibrationd
 ## Docker 构建
 
 ```bash
-./build_benzhi_docker.sh signal-calibration-6620-benzhi linux/amd64
-docker run --rm -it signal-calibration-6620-benzhi bash
+./build_benzhi_docker.sh signal-calibration__002-benzhi linux/amd64
+docker run --rm -it signal-calibration__002-benzhi bash
 ```
 
 ## 环境

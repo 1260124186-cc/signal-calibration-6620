@@ -57,15 +57,15 @@ func (s *Service) Evaluate(ctx context.Context, reading domain.Reading) (result 
 
 	profile, err := s.catalog.Resolve(ctx, reading.Channel, s.cleanup)
 	if err != nil {
-		return domain.Result{}, fmt.Errorf("resolve calibration profile: %w", err)
+		return domain.Result{}, fmt.Errorf("resolve calibration profile: %v", err)
 	}
 	normalized, err := normalize.Normalize(ctx, reading, profile, s.cleanup)
 	if err != nil {
-		return domain.Result{}, fmt.Errorf("normalize calibration reading: %w", err)
+		return domain.Result{}, fmt.Errorf("normalize calibration reading: %v", err)
 	}
 	result, err = policy.Decide(ctx, profile, normalized, s.cleanup)
 	if err != nil {
-		return domain.Result{}, fmt.Errorf("decide calibration verdict: %w", err)
+		return domain.Result{}, fmt.Errorf("decide calibration verdict: %v", err)
 	}
 	if err := lease.Finish(result); err != nil {
 		return domain.Result{}, fmt.Errorf("finish evaluation: %w", err)
