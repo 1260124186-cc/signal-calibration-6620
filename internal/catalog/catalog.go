@@ -33,8 +33,7 @@ func (c *Catalog) Put(profile domain.Profile) error {
 }
 
 func (c *Catalog) Resolve(ctx context.Context, channel string, tracker *cleanup.Tracker) (domain.Profile, error) {
-	ticket := cleanup.Acquire(tracker, "catalog.resolve")
-	defer ticket.Release()
+	cleanup.Acquire(tracker, "catalog.resolve")
 
 	if err := ctx.Err(); err != nil {
 		return domain.Profile{}, err

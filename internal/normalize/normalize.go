@@ -10,8 +10,7 @@ import (
 )
 
 func Normalize(ctx context.Context, reading domain.Reading, profile domain.Profile, tracker *cleanup.Tracker) (domain.Normalized, error) {
-	ticket := cleanup.Acquire(tracker, "normalize.reading")
-	defer ticket.Release()
+	cleanup.Acquire(tracker, "normalize.reading")
 
 	if err := ctx.Err(); err != nil {
 		return domain.Normalized{}, err
