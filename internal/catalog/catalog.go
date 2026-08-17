@@ -27,7 +27,7 @@ func (c *Catalog) Put(profile domain.Profile) error {
 		return fmt.Errorf("store profile: %w", domain.ErrInvalidReading)
 	}
 	c.mu.Lock()
-	c.profiles[profile.Channel] = profile.Clone()
+	c.profiles[profile.Channel] = profile
 	c.mu.Unlock()
 	return nil
 }
@@ -45,5 +45,5 @@ func (c *Catalog) Resolve(ctx context.Context, channel string, tracker *cleanup.
 	if !ok {
 		return domain.Profile{}, fmt.Errorf("resolve profile for channel %q: %w", channel, domain.ErrProfileNotFound)
 	}
-	return profile.Clone(), nil
+	return profile, nil
 }

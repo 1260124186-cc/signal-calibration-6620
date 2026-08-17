@@ -53,7 +53,7 @@ func (l *Lease) Finish(result domain.Result) error {
 		l.ledger.mu.Lock()
 		defer l.ledger.mu.Unlock()
 		delete(l.ledger.active, l.id)
-		l.ledger.completed[l.id] = result.Clone()
+		l.ledger.completed[l.id] = result
 	})
 	return finishErr
 }
@@ -74,7 +74,7 @@ func (l *Ledger) Snapshot() map[string]domain.Result {
 	defer l.mu.RUnlock()
 	copy := make(map[string]domain.Result, len(l.completed))
 	for id, result := range l.completed {
-		copy[id] = result.Clone()
+		copy[id] = result
 	}
 	return copy
 }
